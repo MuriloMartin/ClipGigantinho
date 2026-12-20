@@ -7,6 +7,7 @@ Aplicativo desktop para exibir duas câmeras RTSP e salvar clips retroativos ao 
 - Python 3.10+ (Tkinter disponível)
 - FFmpeg instalado e acessível no `PATH`
 - Dependências Python em `requirements.txt` (`opencv-python`, `pillow`, `ffmpeg-python`)
+- Áudio habilitado nas streams RTSP de gravação das duas câmeras
 
 ## Configuração
 
@@ -44,6 +45,8 @@ python ui.py
 - Nomes gerados sempre incluem timestamp e sufixo obrigatório `CAM1`/`CAM2`.
 - Segmentos incompletos não são usados na montagem do clip.
 - Cada câmera gera resultado independente (sucesso completo, parcial ou falha).
+- Os clips incluem o áudio da respectiva câmera, convertido para AAC a 32 kb/s durante a gravação dos segmentos. O preview permanece sem áudio.
+- Se uma stream de gravação não fornecer áudio, a captura dessa câmera falhará; consulte o log do FFmpeg. A outra câmera continua independente.
 
 ## Dependências de runtime
 
