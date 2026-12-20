@@ -135,6 +135,12 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+clips_buffer_cam1/
+clips_buffer_cam2/
+clips__buffer_cam2/
+clips/
+*.concat.txt
+*.clip.tmp
 
 # Spyder project settings
 .spyderproject

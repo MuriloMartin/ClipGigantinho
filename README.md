@@ -1,11 +1,64 @@
 # ClipGigantinho
 
-# Rede
-## Get-NetIPConfiguration lista todas as interfaces
-## Interface Ethernet tem que estar na mesma faixa de IP das cameras
+Aplicativo desktop para exibir duas câmeras RTSP e salvar clips retroativos ao pressionar ENTER.
 
-## Configuração do setup:
-### Garantir que o switch não está em WLAN
+## Pré-requisitos
+
+- Python 3.10+ (Tkinter disponível)
+- FFmpeg instalado e acessível no `PATH`
+- Dependências Python em `requirements.txt` (`opencv-python`, `pillow`, `ffmpeg-python`)
+
+## Configuração
+
+Crie um arquivo `.env` local (não versionado) ou exporte variáveis no sistema:
+
+- `CAM1_RTSP_URL` (**obrigatória**): URL RTSP da câmera 1
+- `CAM2_RTSP_URL` (**obrigatória**): URL RTSP da câmera 2
+- `PREVIEW_CAM1_RTSP_URL` (opcional): URL RTSP usada apenas no preview da câmera 1 (fallback: `CAM1_RTSP_URL`)
+- `PREVIEW_CAM2_RTSP_URL` (opcional): URL RTSP usada apenas no preview da câmera 2 (fallback: `CAM2_RTSP_URL`)
+- `CLIP_LOG_FILE` (opcional, padrão `clipgigantinho.log`): caminho do arquivo de log
+- `CLIP_LOG_LEVEL` (opcional, padrão `INFO`): nível de log (`DEBUG`, `INFO`, `WARNING`, `ERROR`)
+- `CLIP_DURATION_SECONDS` (opcional, padrão `10`): duração retroativa desejada
+- `MAX_BUFFER_SECONDS` (opcional, padrão `40`): limite de segmentos por câmera (deve ser `>= CLIP_DURATION_SECONDS`)
+- `BUFFER_DIR_CAM1` (opcional, padrão `clips_buffer_cam1`)
+- `BUFFER_DIR_CAM2` (opcional, padrão `clips_buffer_cam2`)
+- `CLIP_OUTPUT_DIR` (opcional, padrão `clips`)
+- `ENABLE_CLIP_NAMING` (opcional, padrão `false`): `true/false` para habilitar popup de prefixo
+- `CLIP_NAME_PREFIX_MAX_LENGTH` (opcional, padrão `48`)
+
+## Execução
+
+```powershell
+python ui.py
+```
+
+## Comportamento
+
+- A tela exibe CAM1 e CAM2 empilhadas na área direita (~80%).
+- A área esquerda (~20%) lista nomes de clips finais já existentes e novos.
+- Ao pressionar `ENTER`:
+  - Com `ENABLE_CLIP_NAMING=false`, salva automaticamente os clips.
+  - Com `ENABLE_CLIP_NAMING=true`, abre popup para prefixo opcional.
+- O clip salvo concatena todos os segmentos finalizados disponíveis no buffer da câmera no momento do ENTER.
+- Ao pressionar `ESC`, encerra o programa.
+- Nomes gerados sempre incluem timestamp e sufixo obrigatório `CAM1`/`CAM2`.
+- Segmentos incompletos não são usados na montagem do clip.
+- Cada câmera gera resultado independente (sucesso completo, parcial ou falha).
+
+## Dependências de runtime
+
+- FFmpeg para segmentação contínua (1s) e concatenação dos clips
+- OpenCV/Pillow/Tkinter para renderização da interface e feeds
+
+## Dica de desempenho para preview
+
+- Prefira usar `PREVIEW_CAM1_RTSP_URL`/`PREVIEW_CAM2_RTSP_URL` com substream da câmera (ex.: menor resolução/bitrate), mantendo `CAM1_RTSP_URL`/`CAM2_RTSP_URL` no stream principal para gravação.
+
+## Diagnóstico de captura
+
+- Os erros de captura e FFmpeg são registrados no arquivo definido em `CLIP_LOG_FILE`.
 
 
-Quero criar um programa para gerar clips de partidas de futebol. Tenho 2 cameras de segurança e um switch POE não gerenciavel a disposição. A ideia é que o programa exiba o feed ao vivo das duas cameras e, ao acontecer um lance relevate na patida, o usuario aperta a tecla ENTER no teclado e isso faz com que os ultimos X segundos de feed sejam salvos na forma de um clip. Ao apertar enter, os ultimos X segundos de ambas as câmeras viram um clip. A interface deve ter os dois feeds um sobre o outro na parte direta da tela (ocupando aproximadamente 80%) da largura da tela. A parte da esquerda da tela deve listar os clips salvos anteriomente (mostrar apenas uma lista com os nomes dos arquivos). AO cliclar enter para salvar o clip, quero que o progama exiba um popup com uma caixa de texto. O conteúdo dessa caixa de texto deve ser usado como prefixo para o nome do arquivo. o sufixo do nome do arquivo é sempre o timestamp de quando o arquivo foi salvo. Em outras palarvas, se o usuário clicar enter e não alterar nada na caixa de texto a aperta enter de novo, o nome do arquivo será apenas o timestamp. Caso o usuário preencha a caixa de texto, o nome do arquivo será NOME_CAIXA_DE_TEXTO_TIMESTAMP. Essa funcionalidade de escrever o nome na caixa de texto deve ser controlado por uma feature toggle. Caso a feature toggle esteja desligada, ao usuario clicar ENTER, o clip é automaticamente salvo com o timestamp. Vale lembrar que como são duas cameras e sempre vamos salcar ambos os clips, o sufixo CAM1 ou CAM2 também é obrigatório em qualquer cenário
+
+
+
